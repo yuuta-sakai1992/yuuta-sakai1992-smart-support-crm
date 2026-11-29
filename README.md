@@ -2,7 +2,7 @@
 
 Web系SaaS企業のカスタマーサポート（CS）現場における **「問い合わせの一次振り分けの属人化」「緊急障害の見逃し」「初動返信のリードタイム長期化」** を解決するために開発した、AI自動分類・回答案生成・リアルタイム通知機能付きのミニCRMアプリケーションです。
 
-> 🔗 **関連ポートフォリオ（1作目）**：[android-emulator-load-test-monitor](https://github.com)（テスト自動化・異常検知・Webhook通知ツール）で培った「運用の自動化・アラート連携」の知見を、Webアプリケーション領域へと発展させました。
+> 🔗 **関連ポートフォリオ（1作目）**：[android-emulator-load-test-monitor](https://github.com/yuuta-sakai1992/android-emulator-load-test-monitor)（テスト自動化・異常検知・Webhook通知ツール）で培った「運用の自動化・アラート連携」の知見を、Webアプリケーション領域へと発展させました。
 
 ---
 
@@ -77,7 +77,7 @@ Web系SaaS企業のカスタマーサポート（CS）現場における **「�
 採用担当者様が手間なく動作確認できるよう、仮想環境構築からサーバー起動・ブラウザ表示までを自動化するランチャーを用意しています。
 
 ```bash
-git clone https://github.com
+git clone https://github.com/yuuta-sakai1992/yuuta-sakai1992-smart-support-crm.git
 cd yuuta-sakai1992-smart-support-crm
 
 ```

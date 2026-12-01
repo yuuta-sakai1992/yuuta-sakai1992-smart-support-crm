@@ -63,10 +63,38 @@ def test_empty_content():
     assert r["priority"] == "低"
 
 
-def test_substring_trap_current_behavior():
-    # 現状の仕様記録: 「機能」が含まれると、正常報告でも機能要望に分類される
+# --- 否定表現ガード（キーワード直後の否定は一致とみなさない） ---
+
+def test_negated_feature_mention_is_other():
+    # 「機能は正常です」は正常報告なので、機能要望にしない
     r = _analyze_with_mock("山田", "機能は正常です")
-    assert r["category"] == "機能要望"
+    assert r["category"] == "その他"
+    assert r["priority"] == "低"
+
+
+def test_negated_cancellation_is_other():
+    r = _analyze_with_mock("山田", "解約はしません。継続します")
+    assert r["category"] == "その他"
+
+
+def test_negated_error_report_is_other():
+    r = _analyze_with_mock("山田", "エラーは出ていません。問題ないです")
+    assert r["category"] == "その他"
+    assert r["priority"] == "低"
+
+
+def test_error_cannot_proceed_is_still_bug():
+    # 「エラーが出て進めません」は本物の不具合報告（否定ガードに引っかからないこと）
+    r = _analyze_with_mock("山田", "エラーが出て進めません")
+    assert r["category"] == "不具合報告"
+    assert r["priority"] == "高"
+
+
+def test_mixed_negation_and_real_bug():
+    # 否定された出現があっても、別の本物のキーワードがあればそちらで判定する
+    r = _analyze_with_mock("山田", "エラーは出ていませんが、画面が落ちます")
+    assert r["category"] == "不具合報告"
+    assert r["priority"] == "高"
 
 
 # --- 回答文案 ---

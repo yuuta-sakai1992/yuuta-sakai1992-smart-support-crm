@@ -44,9 +44,9 @@ Web系SaaS企業のカスタマーサポート（CS）現場における **「�
 
 ## ✨ 主な機能・工夫したポイント
 
-### 1. AI自動分類・緊急度判定・一次回答案生成（デモモード＆Gemini API両対応）
+### 1. AI自動分類・緊急度判定・一次回答案生成（デモ専用・キーワード判定）
 * 問い合わせ内容から **カテゴリ（不具合報告 / 料金・契約 / 機能要望 / その他）** と **緊急度（高 / 中 / 低）** を自動判定し、一次回答案（ドラフト）を自動生成します。
-* **APIキー不要のデモAI判定モード** を標準搭載しているため、採用担当者様が環境変数やAPIキーを用意しなくても全機能を即座に体験できます（`.env` に `GEMINI_API_KEY` を設定すれば実APIへ自動切替）。
+* **APIキー不要のデモAI判定** を搭載しているため、採用担当者様が環境変数やAPIキーを用意しなくても全機能を即座に体験できます。分類は外部AI APIを使わず、問い合わせ本文のキーワードで判定するデモ専用実装です（判定ルールはテストで検証済み）。
 
 ### 2. Discord / Slack リアルタイムWebhook連携
 * 画面上からご自身の Discord / Slack Webhook URL を入力して **「📡 テスト送信」** で即座に疎通確認が可能。
@@ -68,7 +68,7 @@ Web系SaaS企業のカスタマーサポート（CS）現場における **「�
 * **Backend**：Python 3 / FastAPI / SQLAlchemy / Pydantic / httpx
 * **Database**：SQLite（サーバー構築不要で即座に永続化・デモ初期化が可能）
 * **Frontend**：HTML5 / CSS3 (Tailwind CSS CDN) / Vanilla JavaScript (ES6+)
-* **AI / Integration**：Google Gemini API（切替対応） / Discord & Slack Incoming Webhooks
+* **AI / Integration**：デモAI判定（キーワード分類・外部API不使用） / Discord & Slack Incoming Webhooks
 
 ---
 
@@ -103,7 +103,7 @@ uvicorn app.main:app --reload
 smart-support-crm/
 ├── start_demo.bat          # Windows用 ワンクリック環境構築＆起動ランチャー
 ├── requirements.txt        # 依存パッケージ一覧
-├── .env.example            # Gemini API / Webhook 設定サンプル
+├── .env.example            # Webhook 設定サンプル
 ├── README.md               # 本ドキュメント
 └── app/
     ├── main.py             # FastAPI エンドポイント定義
@@ -111,7 +111,7 @@ smart-support-crm/
     ├── models.py           # SQLAlchemy データモデル
     ├── schemas.py          # Pydantic リクエスト/レスポンス定義
     ├── services/
-    │   ├── ai_service.py       # AI自動分類＆回答案生成（デモモード/Gemini切替）
+    │   ├── ai_service.py       # AI自動分類＆回答案生成（デモ専用・キーワード判定）
     │   └── webhook_service.py  # Discord / Slack Webhook通知処理
     └── static/
         ├── index.html      # UIテンプレート（ロール切替・モーダル・フォーム）

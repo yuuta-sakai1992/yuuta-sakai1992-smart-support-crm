@@ -23,8 +23,7 @@ def read_root():
 
 @app.get("/api/config")
 def get_config():
-    enabled = ai_service.is_real_ai_enabled()
-    return {"real_ai": enabled, "ai_mode": "Gemini API連携モード" if enabled else "デモAI判定モード（APIキー不要）"}
+    return {"real_ai": False, "ai_mode": "デモAI判定モード（キーワード判定・APIキー不要）"}
 
 
 @app.post("/api/webhook/test")

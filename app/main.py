@@ -98,8 +98,22 @@ def get_inquiries(status: Optional[str] = None, priority: Optional[str] = None, 
     return query.order_by(models.Inquiry.id.desc()).all()
 
 
+def _hash_passcode_in_content(content: str) -> str:
+    """本文中の [[PASS_HASH]] タグ（Base64化されたパスコード）を、サーバー側でハッシュ化してから保存する。
+    Base64はデコードすれば元に戻せるため、そのまま保存しない。"""
+    marker = "\n[[PASS_HASH]]"
+    if marker not in content:
+        return content
+    head, rest = content.split(marker, 1)
+    tag, sep, tail = rest.partition("\n")
+    if not tag.strip():
+        return content
+    return head + marker + auth_service.hash_password(tag.strip()) + sep + tail
+
+
 @app.post("/api/inquiries", response_model=schemas.InquiryResponse)
 async def create_inquiry(inquiry: schemas.InquiryCreate, webhook_url: Optional[str] = None, db: Session = Depends(get_db)):
+    inquiry.content = _hash_passcode_in_content(inquiry.content)
     plain_text = inquiry.content.split("\n[[IMG_DATA]]")[0]
     ai_res = await ai_service.analyze_inquiry(inquiry.customer_name, plain_text)
     item = models.Inquiry(**inquiry.model_dump(), category=ai_res["category"], priority=ai_res["priority"], ai_reply_draft=ai_res["ai_reply_draft"], status="未対応")
@@ -126,7 +140,13 @@ def lookup_history(req: schemas.HistoryLookupRequest, db: Session = Depends(get_
         if item.email.lower() != req.email.strip().lower():
             continue
         stored = ((item.content or "").split("\n[[PASS_HASH]]")[1] if "\n[[PASS_HASH]]" in (item.content or "") else "").split("\n")[0].strip()
-        if stored and stored == tag:
+        if not stored:
+            continue
+        if stored.startswith("pbkdf2_sha256$"):
+            if auth_service.verify_password(tag, stored):
+                matched.append(item)
+        elif stored == tag:
+            # ハッシュ化対応前に登録された旧データとの互換
             matched.append(item)
     if not matched:
         return {"found": False, "count": 0, "latest": None}

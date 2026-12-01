@@ -99,6 +99,8 @@ CS担当者ダッシュボードへのログイン用です（顧客用お問い
 | tanaka | tanaka-demo | 田中（CS担当） |
 | suzuki | suzuki-demo | 鈴木（CS担当） |
 
+※ログイン用トークンの署名鍵は、環境変数 `ADMIN_TOKEN_SECRET` で指定できます。未指定の場合は起動ごとにランダム生成されるため、サーバーを再起動すると再ログインが必要です（公開リポジトリに固定の鍵を置かないための仕様です）。
+
 ### テストの実行方法
 
 ```bash
@@ -107,6 +109,14 @@ python -m pytest tests/ -v
 ```
 
 分類ロジックの単体テストと、管理者認証・操作履歴のAPIテストが含まれます。
+
+E2Eテスト（Playwrightで実際のブラウザを操作し、ログイン→ステータス変更→操作履歴の確認や、顧客のログイン不要送信までを画面ごと検証）も含まれます。
+
+```bash
+pip install playwright
+playwright install chromium
+python -m pytest tests/test_e2e.py -v
+```
 
 ### Mac / Linux / 手動起動の場合
 ```bash

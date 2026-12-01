@@ -27,3 +27,12 @@ class InquiryResponse(BaseModel):
 
     class Config:
         from_attributes = True
+
+class LoginRequest(BaseModel):
+    username: str
+    password: str
+
+
+class HistoryLookupRequest(BaseModel):
+    email: str
+    passcode: str

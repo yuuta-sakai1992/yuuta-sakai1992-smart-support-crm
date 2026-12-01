@@ -1,54 +1,20 @@
-import os
-import json
-import httpx
-from dotenv import load_dotenv
+"""問い合わせの自動分類・一次回答案生成（デモ専用実装）。
 
-load_dotenv()
+外部AI APIには接続せず、問い合わせ本文に含まれるキーワードで
+カテゴリと優先度を判定し、カテゴリ別の定型文で回答案を生成する。
+判定ルールは tests/test_ai_service.py で検証している。
 
-def is_real_ai_enabled() -> bool:
-    api_key = os.getenv("GEMINI_API_KEY", "").strip()
-    return bool(api_key)
+判定の優先順位（上から順に最初に一致したものを採用）:
+1. 不具合報告（優先度：高）
+2. 料金・契約（優先度：中）
+3. 機能要望（優先度：低）
+4. その他（優先度：低）
+"""
+
 
 async def analyze_inquiry(customer_name: str, content: str) -> dict:
-    api_key = os.getenv("GEMINI_API_KEY", "").strip()
-    if api_key:
-        try:
-            return await _analyze_with_gemini(api_key, customer_name, content)
-        except Exception as e:
-            print(f"[AI Fallback] Gemini APIエラーのためデモモードへ切替: {e}")
     return _analyze_with_mock(customer_name, content)
 
-async def _analyze_with_gemini(api_key: str, customer_name: str, content: str) -> dict:
-    url = f"https://googleapis.com{api_key}"
-    prompt = f"""あなたはWeb接客SaaS企業の優秀なカスタマーサポート担当です。
-以下の顧客からのお問い合わせを分析し、必ずJSON形式のみで出力してください。
-
-顧客名: {customer_name}
-問い合わせ内容:
-{content}
-
-出力JSONフォーマット:
-{{
-  "category": "不具合報告" または "料金・契約" または "機能要望" または "その他",
-  "priority": "高" または "中" または "低",
-  "ai_reply_draft": "顧客への丁寧で的確な一次回答メール文面（署名なし）"
-}}
-"""
-    payload = {
-        "contents": [{"parts": [{"text": prompt}]}],
-        "generationConfig": {"responseMimeType": "application/json"}
-    }
-    async with httpx.AsyncClient(timeout=15.0) as client:
-        res = await client.post(url, json=payload)
-        res.raise_for_status()
-        data = res.json()
-        text = data["candidates"]["content"]["parts"]["text"]
-        parsed = json.loads(text)
-        return {
-            "category": parsed.get("category", "その他"),
-            "priority": parsed.get("priority", "中"),
-            "ai_reply_draft": parsed.get("ai_reply_draft", "")
-        }
 
 def _analyze_with_mock(customer_name: str, content: str) -> dict:
     text = content.lower()

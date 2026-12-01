@@ -288,8 +288,9 @@ function renderList(items) {
           const [rawTxt, img] = (item.content || "").split("\n[[IMG_DATA]]");
           const [noAuditTxt, audit] = rawTxt.split("\n[[AUDIT_LOG]]");
           const txt = noAuditTxt.split("\n[[PASS_HASH]]")[0];
+          const safeImg = (img && img.startsWith("data:image/")) ? img : "";
           return `<p style="white-space:pre-wrap;">${escapeHtml(txt)}</p>` +
-            (img ? `<div style="margin:8px 0;"><a href="${img}" target="_blank"><img src="${img}" alt="添付スクリーンショット" style="max-height:180px; border-radius:8px; border:1px solid #cbd5e1;"></a></div>` : "") +
+            (safeImg ? `<div style="margin:8px 0;"><img src="${safeImg}" alt="添付スクリーンショット" style="max-height:180px; border-radius:8px; border:1px solid #cbd5e1;"></div>` : "") +
             (audit ? `<div style="background:#f1f5f9; border-left:3px solid #64748b; padding:6px 10px; font-size:0.78rem; color:#334155; margin:6px 0; white-space:pre-wrap;">🕒 <strong>対応履歴ログ：</strong>\n${escapeHtml(audit)}</div>` : "");
         })()}
 

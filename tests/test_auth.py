@@ -173,3 +173,21 @@ def test_history_lookup_still_works_after_hashing():
     assert res.json()["found"] is True
     res_ng = client.post("/api/inquiries/history", json={"email": "test@example.jp", "passcode": "0000"})
     assert res_ng.json()["found"] is False
+
+
+# --- トークン署名鍵（公開固定値の廃止） ---
+
+def test_token_forged_with_old_public_secret_rejected():
+    # 旧仕様の公開されていた固定文字列で署名した偽造トークンは受け付けない
+    import base64
+    import hashlib
+    import hmac
+    import json
+    import time
+
+    payload = {"sub": "sakai", "name": "酒井（CS担当）", "exp": int(time.time()) + 3600}
+    body = base64.urlsafe_b64encode(json.dumps(payload, ensure_ascii=False).encode("utf-8")).decode().rstrip("=")
+    sig = hmac.new("smartsupport-demo-secret".encode(), body.encode(), hashlib.sha256).digest()
+    forged = body + "." + base64.urlsafe_b64encode(sig).decode().rstrip("=")
+    res = client.get("/api/inquiries", headers={"Authorization": "Bearer " + forged})
+    assert res.status_code == 401

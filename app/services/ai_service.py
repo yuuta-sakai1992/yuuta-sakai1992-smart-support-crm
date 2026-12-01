@@ -9,6 +9,9 @@
 2. 料金・契約（優先度：中）
 3. 機能要望（優先度：低）
 4. その他（優先度：低）
+
+ただし、キーワードの直後が否定表現（「エラーは出ていません」「解約はしません」
+「機能は正常です」など）の場合は、その出現は一致とみなさない。
 """
 
 
@@ -16,9 +19,37 @@ async def analyze_inquiry(customer_name: str, content: str) -> dict:
     return _analyze_with_mock(customer_name, content)
 
 
+# キーワード直後にこれらが続く場合は「起きていない／していない」という否定とみなし、一致から除外する
+_NEGATION_PHRASES = (
+    "は出ていません",
+    "は出てない",
+    "ではありません",
+    "はありません",
+    "はしません",
+    "は発生していません",
+    "正常です",
+    "正常でした",
+)
+
+
+def _find_active(text: str, keywords: list) -> bool:
+    """否定されていないキーワードの出現が1つでもあれば True。"""
+    for kw in keywords:
+        start = 0
+        while True:
+            idx = text.find(kw, start)
+            if idx < 0:
+                break
+            following = text[idx + len(kw): idx + len(kw) + 10]
+            if not any(neg in following for neg in _NEGATION_PHRASES):
+                return True
+            start = idx + len(kw)
+    return False
+
+
 def _analyze_with_mock(customer_name: str, content: str) -> dict:
     text = content.lower()
-    if any(k in text for k in ["エラー", "動かない", "表示されない", "不具合", "バグ", "落ちる", "ログインできない", "緊急"]):
+    if _find_active(text, ["エラー", "動かない", "表示されない", "不具合", "バグ", "落ちる", "落ちます", "落ちました", "ログインできない", "緊急"]):
         category = "不具合報告"
         priority = "高"
         reply = (
@@ -29,7 +60,7 @@ def _analyze_with_mock(customer_name: str, content: str) -> dict:
             "進捗があり次第、改めて早急にご報告いたしますので、今しばらくお待ちいただけますでしょうか。\n\n"
             "何卒よろしくお願い申し上げます。"
         )
-    elif any(k in text for k in ["請求", "料金", "プラン", "解約", "支払い", "見積", "契約", "インボイス"]):
+    elif _find_active(text, ["請求", "料金", "プラン", "解約", "支払い", "見積", "契約", "インボイス"]):
         category = "料金・契約"
         priority = "中"
         reply = (
@@ -40,7 +71,7 @@ def _analyze_with_mock(customer_name: str, content: str) -> dict:
             "通常1営業日以内に回答をお送りいたしますので、恐れ入りますが少々お待ちください。\n\n"
             "引き続きよろしくお願いいたします。"
         )
-    elif any(k in text for k in ["機能", "要望", "追加", "ほしい", "改善", "連携", "csv", "api"]):
+    elif _find_active(text, ["機能", "要望", "追加", "ほしい", "改善", "連携", "csv", "api"]):
         category = "機能要望"
         priority = "低"
         reply = (

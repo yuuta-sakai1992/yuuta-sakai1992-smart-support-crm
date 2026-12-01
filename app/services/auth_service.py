@@ -13,7 +13,9 @@ import os
 import secrets
 import time
 
-_TOKEN_SECRET = os.getenv("ADMIN_TOKEN_SECRET", "smartsupport-demo-secret")
+# 署名鍵は公開リポジトリに固定値を置かない。環境変数が無ければ起動ごとにランダム生成する
+# （その場合、再起動すると既存トークンは無効になる。デモ用途ではそれで問題ない）
+_TOKEN_SECRET = os.getenv("ADMIN_TOKEN_SECRET") or secrets.token_hex(32)
 _TOKEN_TTL_SECONDS = 60 * 60 * 12  # 12時間
 _PBKDF2_ITERATIONS = 100_000
 
